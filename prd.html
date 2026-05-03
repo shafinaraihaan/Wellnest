@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>WellNest — Pseudo PRD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e0f0c;
+  --surface:#161714;
+  --border:#2a2c27;
+  --sage:#7fa882;
+  --sage-lt:#a8c5aa;
+  --terr:#c47a50;
+  --text:#e8e6df;
+  --muted:#7a7870;
+  --dim:#3d3f39;
+  --radius:10px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'IBM Plex Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:15px;
+  line-height:1.7;
+  min-height:100vh;
+}
+
+/* layout */
+.shell{
+  display:grid;
+  grid-template-columns:240px 1fr;
+  min-height:100vh;
+}
+
+/* sidebar */
+nav.sidebar{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  padding:32px 0;
+  display:flex;flex-direction:column;gap:0;
+}
+.sidebar-logo{
+  padding:0 24px 28px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:20px;
+}
+.sidebar-logo .wordmark{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.85rem;
+  font-weight:500;
+  color:var(--sage-lt);
+  letter-spacing:0.05em;
+}
+.sidebar-logo .doc-label{
+  font-size:0.7rem;
+  color:var(--muted);
+  margin-top:3px;
+  letter-spacing:0.04em;
+}
+.nav-section-label{
+  font-size:0.62rem;
+  text-transform:uppercase;
+  letter-spacing:0.12em;
+  color:var(--muted);
+  padding:0 24px;
+  margin:16px 0 6px;
+}
+.nav-link{
+  display:block;
+  padding:7px 24px;
+  font-size:0.82rem;
+  color:var(--muted);
+  text-decoration:none;
+  transition:color 0.15s,background 0.15s;
+  border-left:2px solid transparent;
+}
+.nav-link:hover{color:var(--text);background:rgba(127,168,130,0.06);}
+.nav-link.active{color:var(--sage-lt);border-left-color:var(--sage);background:rgba(127,168,130,0.08);}
+
+/* main */
+main{
+  max-width:820px;
+  padding:64px 56px;
+}
+
+/* doc header */
+.doc-header{
+  padding-bottom:40px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:56px;
+}
+.doc-eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.72rem;
+  color:var(--terr);
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  margin-bottom:14px;
+}
+.doc-title{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:2.4rem;
+  font-weight:500;
+  color:var(--text);
+  letter-spacing:-0.02em;
+  line-height:1.15;
+}
+.doc-title span{color:var(--sage-lt);}
+.doc-meta{
+  display:flex;gap:24px;flex-wrap:wrap;
+  margin-top:24px;
+}
+.meta-pill{
+  font-size:0.75rem;
+  font-family:'IBM Plex Mono',monospace;
+  color:var(--muted);
+  background:var(--surface);
+  border:1px solid var(--border);
+  padding:5px 12px;
+  border-radius:4px;
+}
+.meta-pill span{color:var(--sage-lt);}
+
+/* sections */
+.prd-section{
+  margin-bottom:64px;
+  scroll-margin-top:32px;
+}
+.section-header{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:24px;
+}
+.section-num{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.7rem;
+  color:var(--terr);
+  background:rgba(196,122,80,0.1);
+  border:1px solid rgba(196,122,80,0.2);
+  padding:3px 8px;
+  border-radius:4px;
+  letter-spacing:0.06em;
+}
+.section-title{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:1.05rem;
+  font-weight:500;
+  color:var(--text);
+  letter-spacing:-0.01em;
+}
+
+p{color:#c8c6bf;line-height:1.75;margin-bottom:14px;}
+p:last-child{margin-bottom:0;}
+
+/* callout */
+.callout{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-left:3px solid var(--sage);
+  border-radius:var(--radius);
+  padding:18px 20px;
+  margin:20px 0;
+  font-size:0.9rem;
+  color:#b8b6b0;
+  line-height:1.7;
+}
+.callout.warn{border-left-color:var(--terr);}
+.callout strong{color:var(--text);font-weight:500;}
+
+/* feature cards */
+.feature-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin:20px 0;
+}
+.feature-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px 20px;
+  transition:border-color 0.2s;
+}
+.feature-card:hover{border-color:var(--dim);}
+.fc-icon{font-size:1.3rem;margin-bottom:10px;}
+.fc-name{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.82rem;
+  font-weight:500;
+  color:var(--text);
+  margin-bottom:6px;
+}
+.fc-desc{font-size:0.82rem;color:var(--muted);line-height:1.6;}
+.fc-source{
+  margin-top:10px;
+  font-size:0.68rem;
+  font-family:'IBM Plex Mono',monospace;
+  color:var(--terr);
+  letter-spacing:0.05em;
+}
+
+/* flow diagram */
+.flow{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:24px;
+  margin:20px 0;
+}
+.flow-title{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.7rem;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+  margin-bottom:20px;
+}
+.flow-row{
+  display:flex;align-items:flex-start;gap:0;
+  flex-wrap:wrap;
+}
+.flow-node{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:12px 14px;
+  min-width:130px;
+  flex:1;
+}
+.fn-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.7rem;
+  color:var(--muted);
+  margin-bottom:4px;
+  text-transform:uppercase;
+  letter-spacing:0.06em;
+}
+.fn-value{font-size:0.82rem;color:var(--text);line-height:1.5;}
+.flow-arrow{
+  padding:0 10px;
+  color:var(--dim);
+  font-size:1.1rem;
+  align-self:center;
+  flex-shrink:0;
+}
+
+/* screens */
+.screen-list{
+  display:flex;flex-direction:column;gap:12px;
+  margin:20px 0;
+}
+.screen-item{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px 20px;
+  display:grid;
+  grid-template-columns:140px 1fr;
+  gap:16px;
+  align-items:start;
+}
+.si-name{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.8rem;
+  color:var(--sage-lt);
+  font-weight:500;
+  padding-top:2px;
+}
+.si-desc{font-size:0.83rem;color:var(--muted);line-height:1.6;}
+.si-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.si-tag{
+  font-size:0.65rem;
+  font-family:'IBM Plex Mono',monospace;
+  background:rgba(127,168,130,0.08);
+  color:var(--sage);
+  border:1px solid rgba(127,168,130,0.15);
+  padding:2px 8px;
+  border-radius:3px;
+  letter-spacing:0.04em;
+}
+
+/* tech stack table */
+.stack-table{
+  width:100%;
+  border-collapse:collapse;
+  margin:20px 0;
+  font-size:0.83rem;
+}
+.stack-table th{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.68rem;
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+  color:var(--muted);
+  text-align:left;
+  padding:8px 16px;
+  border-bottom:1px solid var(--border);
+  font-weight:400;
+}
+.stack-table td{
+  padding:12px 16px;
+  border-bottom:1px solid rgba(42,44,39,0.5);
+  color:#b8b6b0;
+  vertical-align:top;
+}
+.stack-table td:first-child{
+  font-family:'IBM Plex Mono',monospace;
+  color:var(--sage-lt);
+  font-size:0.8rem;
+  white-space:nowrap;
+}
+.stack-table tr:last-child td{border-bottom:none;}
+
+/* milestone */
+.milestones{display:flex;flex-direction:column;gap:0;margin:20px 0;}
+.milestone{
+  display:grid;
+  grid-template-columns:100px 1fr;
+  gap:20px;
+  position:relative;
+  padding-bottom:28px;
+}
+.milestone::before{
+  content:'';
+  position:absolute;
+  left:49px;top:24px;bottom:0;
+  width:1px;
+  background:var(--border);
+}
+.milestone:last-child::before{display:none;}
+.ms-week{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.72rem;
+  color:var(--terr);
+  background:rgba(196,122,80,0.08);
+  border:1px solid rgba(196,122,80,0.18);
+  padding:4px 8px;
+  border-radius:4px;
+  text-align:center;
+  height:fit-content;
+  margin-top:2px;
+}
+.ms-content{}
+.ms-title{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.85rem;
+  color:var(--text);
+  font-weight:500;
+  margin-bottom:6px;
+}
+.ms-items{
+  list-style:none;
+  display:flex;flex-direction:column;gap:4px;
+}
+.ms-items li{
+  font-size:0.82rem;
+  color:var(--muted);
+  padding-left:14px;
+  position:relative;
+}
+.ms-items li::before{
+  content:'→';
+  position:absolute;left:0;
+  color:var(--dim);
+  font-size:0.75rem;
+}
+
+/* ai brain box */
+.ai-brain{
+  background:var(--surface);
+  border:1px solid var(--sage);
+  border-radius:var(--radius);
+  padding:24px;
+  margin:20px 0;
+  position:relative;
+  overflow:hidden;
+}
+.ai-brain::before{
+  content:'';
+  position:absolute;top:-40px;right:-40px;
+  width:120px;height:120px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(127,168,130,0.08) 0%,transparent 70%);
+}
+.ab-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.68rem;
+  color:var(--sage);
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+  margin-bottom:14px;
+}
+.ab-examples{display:flex;flex-direction:column;gap:8px;}
+.ab-ex{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:10px 14px;
+  font-size:0.82rem;
+  color:#b8b6b0;
+  line-height:1.5;
+}
+.ab-ex .trigger{color:var(--muted);font-style:italic;}
+.ab-ex .insight{color:var(--sage-lt);}
+
+/* tag badges */
+.badge{
+  display:inline-block;
+  font-size:0.68rem;
+  font-family:'IBM Plex Mono',monospace;
+  padding:3px 9px;
+  border-radius:3px;
+  letter-spacing:0.04em;
+  margin-right:6px;
+}
+.badge-p0{background:rgba(196,122,80,0.12);color:var(--terr);border:1px solid rgba(196,122,80,0.2);}
+.badge-p1{background:rgba(127,168,130,0.08);color:var(--sage);border:1px solid rgba(127,168,130,0.15);}
+.badge-p2{background:rgba(122,120,112,0.12);color:var(--muted);border:1px solid var(--border);}
+
+@media(max-width:768px){
+  .shell{grid-template-columns:1fr;}
+  nav.sidebar{display:none;}
+  main{padding:32px 20px;}
+  .feature-grid{grid-template-columns:1fr;}
+  .screen-item{grid-template-columns:1fr;}
+  .flow-row{flex-direction:column;}
+  .flow-arrow{transform:rotate(90deg);}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="wordmark">WELLNEST</div>
+    <div class="doc-label">Pseudo PRD v0.1</div>
+  </div>
+
+  <div class="nav-section-label">Overview</div>
+  <a href="#problem" class="nav-link active">01 — Problem</a>
+  <a href="#solution" class="nav-link">02 — Solution</a>
+  <a href="#users" class="nav-link">03 — Target Users</a>
+
+  <div class="nav-section-label">Product</div>
+  <a href="#features" class="nav-link">04 — Core Features</a>
+  <a href="#ai" class="nav-link">05 — AI Layer</a>
+  <a href="#screens" class="nav-link">06 — Screens</a>
+  <a href="#userflow" class="nav-link">07 — User Flow</a>
+
+  <div class="nav-section-label">Build</div>
+  <a href="#tech" class="nav-link">08 — Tech Stack</a>
+  <a href="#roadmap" class="nav-link">09 — Roadmap</a>
+  <a href="#risks" class="nav-link">10 — Risks</a>
+</nav>
+
+<!-- MAIN -->
+<main>
+  <div class="doc-header">
+    <div class="doc-eyebrow">Product Requirements Document</div>
+    <div class="doc-title">Well<span>Nest</span></div>
+    <div class="doc-meta">
+      <div class="meta-pill">Status: <span>Draft</span></div>
+      <div class="meta-pill">Version: <span>0.1</span></div>
+      <div class="meta-pill">Platform: <span>iOS + Android</span></div>
+      <div class="meta-pill">Stack: <span>Expo + Supabase + Claude API</span></div>
+    </div>
+  </div>
+
+  <!-- 01 PROBLEM -->
+  <section class="prd-section" id="problem">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <span class="section-title">Problem Statement</span>
+    </div>
+    <p>Mental wellness is a daily practice — but it's currently split across 4+ apps that never talk to each other. A person serious about their wellbeing might use Calm for meditation, Daylio to log their mood, Sleep Cycle to track rest, and a notes app to journal. None of these share data. None of them can see the full picture.</p>
+    <div class="callout">
+      <strong>The core frustration:</strong> You had a rough night's sleep, journaled about feeling anxious, skipped your meditation, and logged a low mood — but no app knows all of this happened. There's no intelligence connecting it. You're doing the work with no feedback loop.
+    </div>
+    <p>This fragmentation means users either maintain multiple apps (app fatigue) or abandon tracking altogether. The market data backs this up — Calm lost 500K subscribers in one year despite being the #1 wellness app. Users aren't satisfied; they just don't have a better option yet.</p>
+  </section>
+
+  <!-- 02 SOLUTION -->
+  <section class="prd-section" id="solution">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <span class="section-title">Solution</span>
+    </div>
+    <p>WellNest is a single app that replaces Calm, Daylio, Sleep Cycle, and your notes app. It unifies journaling, mood tracking, sleep logging, and guided meditation into one dashboard — and wraps an AI layer around all of it that can see everything and surface insights none of the individual apps ever could.</p>
+    <div class="callout">
+      <strong>The one-line pitch:</strong> WellNest is the app you'd build if Calm, Daylio, and Sleep Cycle all shared a brain.
+    </div>
+    <p>Every piece of data the user creates — journal entries, mood logs, sleep scores, meditation sessions — feeds into a single AI context. The AI uses this to surface patterns, generate personalized insights, and recommend what to do next. Instead of four dashboards, the user gets one home screen that tells them what's actually going on with their mental health.</p>
+  </section>
+
+  <!-- 03 USERS -->
+  <section class="prd-section" id="users">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <span class="section-title">Target Users</span>
+    </div>
+    <p>Primary audience is adults 18–35 who are already mentally health-aware — they've downloaded at least one wellness app before, they know what journaling is, they've tried meditation. They're not beginners who need to be convinced. They're frustrated power users who want one place.</p>
+    <div class="callout warn">
+      <strong>Who we're not building for (v1):</strong> People in active mental health crises, users needing therapy or clinical support, children. WellNest is a wellness tool, not a medical product. No clinical claims.
+    </div>
+    <p><strong>Secondary audience:</strong> People who've never committed to any wellness app but have wanted to start — WellNest's low-friction onboarding (mood check-in takes 10 seconds) makes it accessible without requiring prior habits.</p>
+  </section>
+
+  <!-- 04 FEATURES -->
+  <section class="prd-section" id="features">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <span class="section-title">Core Features</span>
+    </div>
+    <p>Four pillars replace four apps. Every pillar feeds the AI layer.</p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="fc-icon">📓</div>
+        <div class="fc-name">Journal</div>
+        <div class="fc-desc">Free-write daily entries. AI reads them in the background — no manual tagging required. Prompts available if the user is stuck.</div>
+        <div class="fc-source">REPLACES → Day One, Notes app</div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">🌡️</div>
+        <div class="fc-name">Mood Check-in</div>
+        <div class="fc-desc">One tap, twice a day. Pick an emotion + energy level. Optional note. Takes under 10 seconds. Builds a mood timeline over weeks.</div>
+        <div class="fc-source">REPLACES → Daylio</div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">🌙</div>
+        <div class="fc-name">Sleep Log</div>
+        <div class="fc-desc">Log bedtime, wake time, and a quick sleep quality rating (1–5). Optional: phone mic-based passive tracking. Shows weekly sleep trends.</div>
+        <div class="fc-source">REPLACES → Sleep Cycle</div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">🧘</div>
+        <div class="fc-name">Meditation</div>
+        <div class="fc-desc">Guided audio sessions (5–20 min). Sessions are recommended based on today's mood log and recent journal tone — not random.</div>
+        <div class="fc-source">REPLACES → Calm, Headspace</div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">📊</div>
+        <div class="fc-name">Insights Dashboard</div>
+        <div class="fc-desc">Weekly summary view. Charts for mood, sleep, and streak. AI-generated narrative explaining what the patterns mean in plain English.</div>
+        <div class="fc-source">NEW — nobody has this</div>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">🔔</div>
+        <div class="fc-name">Smart Nudges</div>
+        <div class="fc-desc">Context-aware reminders. "You haven't journaled in 2 days — last time this happened your mood dropped. Want to write for 3 minutes?"</div>
+        <div class="fc-source">NEW — nobody has this</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 AI LAYER -->
+  <section class="prd-section" id="ai">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <span class="section-title">The AI Layer — How It Works</span>
+    </div>
+    <p>This is the core differentiator. Every other wellness app stores your data but doesn't reason about it. WellNest sends a structured summary of the user's recent data to Claude (via the Anthropic API) and gets back human-readable insights.</p>
+
+    <div class="flow">
+      <div class="flow-title">Data → AI → Insight pipeline</div>
+      <div class="flow-row">
+        <div class="flow-node">
+          <div class="fn-label">User Data</div>
+          <div class="fn-value">Journal entries, mood logs, sleep scores, meditation history</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="fn-label">Structured Prompt</div>
+          <div class="fn-value">Last 7 days formatted as context, sent to Claude API</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="fn-label">Claude Response</div>
+          <div class="fn-value">Pattern insight + one actionable recommendation</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="fn-label">Displayed</div>
+          <div class="fn-value">On home screen as a card, refreshed weekly</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-brain">
+      <div class="ab-label">Example AI Insights WellNest can generate</div>
+      <div class="ab-examples">
+        <div class="ab-ex">
+          <span class="trigger">Data: Slept 5hrs Mon–Wed, mood logged as "anxious" all three days →</span><br/>
+          <span class="insight">"Your anxiety this week lines up with your three short nights. Getting to bed 45 min earlier could be the highest-leverage thing you do this week."</span>
+        </div>
+        <div class="ab-ex">
+          <span class="trigger">Data: Journaled 6/7 days, mood average up 0.8 pts vs last week →</span><br/>
+          <span class="insight">"You journaled almost every day this week and your mood improved significantly. Writing consistently seems to be working for you."</span>
+        </div>
+        <div class="ab-ex">
+          <span class="trigger">Data: Completed meditation on days mood was logged as "calm", skipped on "stressed" days →</span><br/>
+          <span class="insight">"You tend to skip meditation on your worst days — which is exactly when it helps most. Try a 5-minute session instead of the full 15 when you're feeling low."</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <strong>Important constraint:</strong> The AI never makes clinical claims, diagnoses, or acts as a therapist. All insights are framed as observations and suggestions, not medical advice. A disclaimer is shown on first use.
+    </div>
+  </section>
+
+  <!-- 06 SCREENS -->
+  <section class="prd-section" id="screens">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <span class="section-title">App Screens (MVP)</span>
+    </div>
+    <p>Every screen the user will see in v1. No scope creep.</p>
+    <div class="screen-list">
+      <div class="screen-item">
+        <div class="si-name">Onboarding</div>
+        <div>
+          <div class="si-desc">3-step setup: name, what they want to improve (sleep / mood / mindfulness), notification preferences. No account wall before they see value.</div>
+          <div class="si-tags"><span class="si-tag">P0</span><span class="si-tag">auth</span></div>
+        </div>
+      </div>
+      <div class="screen-item">
+        <div class="si-name">Home Dashboard</div>
+        <div>
+          <div class="si-desc">Morning greeting + today's mood check-in prompt. AI insight card. Streak counter. Quick-access buttons to Journal, Meditate, Sleep log.</div>
+          <div class="si-tags"><span class="si-tag">P0</span><span class="si-tag">daily driver</span></div>
+        </div>
+      </div>
+      <div class="screen-item">
+        <div class="si-name">Mood Check-in</div>
+        <div>
+          <div class="si-desc">Emoji wheel or pill selector for emotion. Slider for energy level 1–10. Optional text note. Submits in under 10 seconds.</div>
+          <div class="si-tags"><span class="si-tag">P0</span><span class="si-tag">2x daily</span></div>
+        </div>
+      </div>
+      <div class="screen-item">
+        <div class="si-name">Journal</div>
+        <div>
+          <div class="si-desc">Full-screen text editor. Optional AI prompt to get started ("What's one thing weighing on you today?"). Entries saved with timestamp and that day's mood tag auto-attached.</div>
+          <div class="si-tags"><span class="si-tag">P0</span><span class="si-tag">AI-read</span></div>
+        </div>
+      </div>
+      <div class="screen-item">
+        <div class="si-name">Meditation Player</div>
+        <div>
+          <div class="si-desc">Audio player UI. Recommended session shown first based on mood. Library of sessions browsable by duration and type (sleep, focus, anxiety, morning).</div>
+          <div class="si-tags"><span class="si-tag">P0</span><span class="si-tag">audio</span></div>
+        </div>
+      </div>
+      <div class="screen-item">
+        <div class="si-name">Sleep Log</div>
+        <div>
+          <div class="si-desc">Time picker for bed + wake. Quality rating 1–5. Optional note. Shows last 7 nights as a mini bar chart.</div>
+          <div class="si-tags"><span class="si-tag">P0</span><span class="si-tag">nightly</span></div>
+        </div>
+      </div>
+      <div class="screen-item">
+        <div class="si-name">Insights</div>
+        <div>
+          <div class="si-desc">Weekly view: mood chart, sleep chart, journal streak, meditation streak. AI narrative at the top in plain English. Refreshes every Sunday.</div>
+          <div class="si-tags"><span class="si-tag">P0</span><span class="si-tag">AI-generated</span></div>
+        </div>
+      </div>
+      <div class="screen-item">
+        <div class="si-name">Settings</div>
+        <div>
+          <div class="si-desc">Notification schedule, reminder times, theme (light/dark), account, export data. Simple.</div>
+          <div class="si-tags"><span class="si-tag">P1</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 USER FLOW -->
+  <section class="prd-section" id="userflow">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <span class="section-title">Core User Flow (Daily Loop)</span>
+    </div>
+    <p>This is the habit loop WellNest is designed around. The app needs to become a 5-minute daily ritual, not a chore.</p>
+    <div class="flow">
+      <div class="flow-title">Morning loop</div>
+      <div class="flow-row">
+        <div class="flow-node"><div class="fn-label">8am nudge</div><div class="fn-value">Push notification: "How are you feeling this morning?"</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node"><div class="fn-label">Mood check-in</div><div class="fn-value">10 seconds. Tap emotion + energy.</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node"><div class="fn-label">Home screen</div><div class="fn-value">AI insight card shown. Meditation recommended based on mood.</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node"><div class="fn-label">Optional</div><div class="fn-value">Start meditation or open journal.</div></div>
+      </div>
+    </div>
+    <div class="flow" style="margin-top:14px;">
+      <div class="flow-title">Evening loop</div>
+      <div class="flow-row">
+        <div class="flow-node"><div class="fn-label">9pm nudge</div><div class="fn-value">"Take 3 minutes to journal before bed."</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node"><div class="fn-label">Journal</div><div class="fn-value">Free write or use prompt. AI reads entry silently.</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node"><div class="fn-label">Sleep log</div><div class="fn-value">Log tonight's bedtime target. Tomorrow's wake time set.</div></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node"><div class="fn-label">Data stored</div><div class="fn-value">All fed into weekly AI insight generation.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 TECH STACK -->
+  <section class="prd-section" id="tech">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <span class="section-title">Tech Stack</span>
+    </div>
+    <p>Chosen for solo dev speed. Everything either has a generous free tier or is open source.</p>
+    <table class="stack-table">
+      <thead>
+        <tr><th>Layer</th><th>Tool</th><th>Why</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>App framework</td><td>React Native + Expo</td><td>One codebase ships to iOS + Android. Expo handles builds without needing a Mac locally.</td></tr>
+        <tr><td>Navigation</td><td>Expo Router</td><td>File-based routing, same pattern as Next.js.</td></tr>
+        <tr><td>Auth</td><td>Supabase Auth</td><td>Email/password + Google sign-in out of the box. Free tier covers early users.</td></tr>
+        <tr><td>Database</td><td>Supabase Postgres</td><td>Stores journal entries, mood logs, sleep logs, user profiles. Row-level security built in.</td></tr>
+        <tr><td>File storage</td><td>Supabase Storage</td><td>Meditation audio files served from here.</td></tr>
+        <tr><td>AI layer</td><td>Anthropic Claude API</td><td>claude-sonnet-4-6 called via a Supabase Edge Function. User data never leaves the backend.</td></tr>
+        <tr><td>Notifications</td><td>Expo Notifications</td><td>Push notifications for morning/evening nudges.</td></tr>
+        <tr><td>Analytics</td><td>PostHog (free)</td><td>Track which features get used, where users drop off.</td></tr>
+        <tr><td>Landing page</td><td>HTML/CSS on Vercel</td><td>Already built. Free hosting.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>AI call flow:</strong> User's app → Supabase Edge Function (server-side) → Claude API → response back to app. The API key never touches the client. User data is formatted into a structured prompt, Claude returns plain-English insights, response is cached so the user isn't billed on every tap.
+    </div>
+  </section>
+
+  <!-- 09 ROADMAP -->
+  <section class="prd-section" id="roadmap">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <span class="section-title">Build Roadmap</span>
+    </div>
+    <p>Aggressive but doable for a solo dev building on weekends + evenings. MVP in 8 weeks.</p>
+    <div class="milestones">
+      <div class="milestone">
+        <div class="ms-week">Week 1–2</div>
+        <div class="ms-content">
+          <div class="ms-title">Foundation</div>
+          <ul class="ms-items">
+            <li>Expo project scaffold + Expo Router setup</li>
+            <li>Supabase project + auth (email + Google)</li>
+            <li>DB schema: users, journal_entries, mood_logs, sleep_logs</li>
+            <li>Onboarding flow (3 screens)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="milestone">
+        <div class="ms-week">Week 3–4</div>
+        <div class="ms-content">
+          <div class="ms-title">Core Pillars</div>
+          <ul class="ms-items">
+            <li>Mood check-in screen + storage</li>
+            <li>Journal screen + storage</li>
+            <li>Sleep log screen + storage</li>
+            <li>Home dashboard pulling real data</li>
+          </ul>
+        </div>
+      </div>
+      <div class="milestone">
+        <div class="ms-week">Week 5</div>
+        <div class="ms-content">
+          <div class="ms-title">AI Layer</div>
+          <ul class="ms-items">
+            <li>Supabase Edge Function connecting to Claude API</li>
+            <li>Prompt engineering: format user's 7-day data as context</li>
+            <li>Weekly insight generation + caching in DB</li>
+            <li>Insight card on home screen</li>
+          </ul>
+        </div>
+      </div>
+      <div class="milestone">
+        <div class="ms-week">Week 6</div>
+        <div class="ms-content">
+          <div class="ms-title">Meditation + Insights</div>
+          <ul class="ms-items">
+            <li>Meditation audio player</li>
+            <li>Upload starter audio sessions to Supabase Storage</li>
+            <li>Insights screen with charts (mood + sleep trends)</li>
+            <li>Streak counter logic</li>
+          </ul>
+        </div>
+      </div>
+      <div class="milestone">
+        <div class="ms-week">Week 7</div>
+        <div class="ms-content">
+          <div class="ms-title">Polish + Notifications</div>
+          <ul class="ms-items">
+            <li>Push notifications (morning + evening nudges)</li>
+            <li>Smart nudge logic (skip detection)</li>
+            <li>Settings screen</li>
+            <li>UI polish pass</li>
+          </ul>
+        </div>
+      </div>
+      <div class="milestone">
+        <div class="ms-week">Week 8</div>
+        <div class="ms-content">
+          <div class="ms-title">App Store Prep</div>
+          <ul class="ms-items">
+            <li>EAS Build for iOS + Android</li>
+            <li>App Store screenshots + description</li>
+            <li>Privacy policy page on landing site</li>
+            <li>Submit to App Store review</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 RISKS -->
+  <section class="prd-section" id="risks">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <span class="section-title">Risks & Mitigations</span>
+    </div>
+    <div class="callout warn">
+      <strong>Risk 1 — AI cost at scale:</strong> Claude API isn't free. At scale, calling it weekly per user adds up. <strong>Mitigation:</strong> Cache insights in DB, only regenerate weekly. Use claude-haiku-4-5 for lighter tasks. Cap free tier at X insights/month.
+    </div>
+    <div class="callout warn">
+      <strong>Risk 2 — App Store rejection:</strong> Apps with mental health claims get flagged. <strong>Mitigation:</strong> No clinical language anywhere. Framed as a "wellness journal" not a "mental health app." Include clear disclaimer on AI insights.
+    </div>
+    <div class="callout warn">
+      <strong>Risk 3 — Habit retention:</strong> Wellness apps have notoriously high churn. <strong>Mitigation:</strong> Streak mechanic + smart nudges are the retention engine. The AI insights need to feel genuinely useful to keep people coming back.
+    </div>
+    <div class="callout">
+      <strong>Not a risk — competition from Calm/Headspace:</strong> They're not building AI insight layers. They're audio content companies. WellNest's moat is the connected data model, not the content.
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script>
+const links = document.querySelectorAll('.nav-link');
+const sections = document.querySelectorAll('.prd-section');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      links.forEach(l => l.classList.remove('active'));
+      const id = e.target.getAttribute('id');
+      const active = document.querySelector(`.nav-link[href="#${id}"]`);
+      if(active) active.classList.add('active');
+    }
+  });
+}, {threshold:0.3});
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
