@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>WellNest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=Geist+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1410;--surface:#131a15;--surface2:#182019;
+  --border:#1e2d21;--border2:#273529;
+  --green:#4d9b6f;--green-lt:#6fba8e;--green-dim:#1e3d2a;
+  --sage:#8fb89a;--terr:#c4825a;--terr-lt:#e0a07a;
+  --text:#dde8df;--text2:#8aa890;--muted:#4a5e4e;
+  --radius:16px;--radius-sm:10px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+.bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 50% at 15% 20%,rgba(77,155,111,0.07) 0%,transparent 60%),
+             radial-gradient(ellipse 50% 40% at 85% 80%,rgba(77,155,111,0.05) 0%,transparent 55%),var(--bg);}
+.app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 32px 80px;}
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:28px 0 0;margin-bottom:40px;}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:500;color:var(--green-lt);}
+.logo-dot{width:9px;height:9px;border-radius:50%;background:var(--green);animation:breathe 3s ease-in-out infinite;}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.5);opacity:0.6;}}
+.topbar-right{display:flex;align-items:center;gap:16px;}
+.date-chip{font-family:'Geist Mono',monospace;font-size:0.78rem;color:var(--muted);letter-spacing:0.04em;}
+.streak-chip{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:6px 14px;font-size:0.78rem;color:var(--sage);font-family:'Geist Mono',monospace;}
+/* GREETING */
+.greeting{margin-bottom:48px;animation:fadeUp 0.6s ease both;}
+.greeting-sub{font-size:0.82rem;color:var(--muted);font-family:'Geist Mono',monospace;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:10px;}
+.greeting-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,4vw,3rem);font-weight:400;color:var(--text);line-height:1.2;letter-spacing:-0.02em;}
+.greeting-title em{font-style:italic;color:var(--green-lt);}
+/* TABS */
+.nav-tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:4px;width:fit-content;margin-bottom:40px;animation:fadeUp 0.6s 0.1s ease both;}
+.nav-tab{padding:9px 22px;border-radius:100px;font-size:0.85rem;font-weight:400;color:var(--muted);cursor:pointer;transition:all 0.25s;border:none;background:none;display:flex;align-items:center;gap:7px;}
+.nav-tab:hover{color:var(--text2);}
+.nav-tab.active{background:var(--green-dim);color:var(--green-lt);font-weight:500;}
+/* VIEWS */
+.view{display:none;animation:fadeUp 0.35s ease both;}
+.view.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.section-label{font-family:'Geist Mono',monospace;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);margin-bottom:16px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:border-color 0.2s;}
+.card:hover{border-color:var(--border2);}
+/* JOURNAL */
+.journal-layout{display:grid;grid-template-columns:1fr 320px;gap:20px;}
+.journal-editor-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color 0.2s;}
+.journal-editor-card:focus-within{border-color:var(--green-dim);box-shadow:0 0 0 3px rgba(77,155,111,0.08);}
+.journal-toolbar{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.journal-date{font-family:'Geist Mono',monospace;font-size:0.75rem;color:var(--muted);letter-spacing:0.04em;}
+.journal-save-btn{font-size:0.78rem;padding:6px 16px;background:var(--green-dim);color:var(--green-lt);border:1px solid rgba(77,155,111,0.2);border-radius:100px;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.journal-save-btn:hover{background:var(--green);color:var(--bg);}
+.journal-save-btn.saved{background:transparent;color:var(--muted);border-color:transparent;}
+.journal-prompt{padding:20px 24px 0;font-family:'Playfair Display',serif;font-style:italic;font-size:0.88rem;color:var(--muted);line-height:1.6;}
+#journal-input{width:100%;min-height:320px;background:transparent;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.95rem;line-height:1.8;padding:16px 24px 24px;resize:none;}
+#journal-input::placeholder{color:var(--muted);opacity:0.6;}
+.word-count{padding:10px 24px 16px;font-family:'Geist Mono',monospace;font-size:0.65rem;color:var(--muted);border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.wc-bar{height:2px;flex:1;background:var(--border);border-radius:2px;overflow:hidden;}
+.wc-fill{height:100%;background:var(--green);border-radius:2px;width:0%;transition:width 0.3s ease;}
+.past-entries-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.past-header{padding:18px 20px;border-bottom:1px solid var(--border);font-size:0.82rem;font-weight:500;color:var(--text2);display:flex;align-items:center;justify-content:space-between;}
+.entries-list{max-height:420px;overflow-y:auto;}
+.entry-item{padding:14px 20px;border-bottom:1px solid rgba(37,48,39,0.5);cursor:pointer;transition:background 0.15s;}
+.entry-item:hover{background:var(--surface2);}
+.entry-item:last-child{border-bottom:none;}
+.ei-date{font-family:'Geist Mono',monospace;font-size:0.65rem;color:var(--muted);margin-bottom:4px;letter-spacing:0.04em;}
+.ei-preview{font-size:0.82rem;color:var(--text2);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ei-mood{display:inline-block;margin-top:6px;font-size:0.65rem;padding:2px 8px;background:var(--surface2);border-radius:100px;color:var(--muted);}
+.empty-entries{padding:40px 20px;text-align:center;color:var(--muted);font-size:0.82rem;font-family:'Playfair Display',serif;font-style:italic;}
+/* MOOD */
+.mood-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.mood-checkin-card{grid-column:1/-1;}
+.emotion-label{font-size:0.82rem;color:var(--text2);margin-bottom:16px;font-weight:500;}
+.emotion-grid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px;}
+.emotion-pill{display:flex;align-items:center;gap:7px;padding:10px 18px;border-radius:100px;border:1px solid var(--border2);background:var(--surface2);cursor:pointer;font-size:0.85rem;color:var(--text2);transition:all 0.2s;user-select:none;}
+.emotion-pill:hover{border-color:var(--green-dim);color:var(--text);transform:translateY(-1px);}
+.emotion-pill.selected{background:var(--green-dim);border-color:var(--green);color:var(--green-lt);transform:translateY(-2px);box-shadow:0 4px 16px rgba(77,155,111,0.15);}
+.emotion-pill .ep-emoji{font-size:1rem;}
+.energy-section{margin-bottom:28px;}
+.energy-label{font-size:0.82rem;color:var(--text2);margin-bottom:12px;display:flex;justify-content:space-between;}
+.energy-label span{font-family:'Geist Mono',monospace;color:var(--green-lt);font-size:0.9rem;}
+#energy-slider{-webkit-appearance:none;width:100%;height:4px;background:var(--border2);border-radius:2px;outline:none;cursor:pointer;}
+#energy-slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--green);cursor:pointer;transition:transform 0.15s;box-shadow:0 0 0 4px rgba(77,155,111,0.15);}
+#energy-slider::-webkit-slider-thumb:hover{transform:scale(1.2);}
+.mood-note{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.88rem;outline:none;resize:none;height:80px;margin-bottom:20px;transition:border-color 0.2s;}
+.mood-note:focus{border-color:var(--green-dim);}
+.mood-note::placeholder{color:var(--muted);}
+.log-btn{width:100%;padding:14px;background:var(--green-dim);border:1px solid rgba(77,155,111,0.25);border-radius:var(--radius-sm);color:var(--green-lt);font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:500;cursor:pointer;transition:all 0.2s;}
+.log-btn:hover{background:var(--green);color:var(--bg);}
+.mood-chart-card{}
+.chart-title{font-size:0.85rem;font-weight:500;color:var(--text2);margin-bottom:20px;}
+.mood-bars{display:flex;align-items:flex-end;gap:8px;height:100px;}
+.mood-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.mood-bar{width:100%;border-radius:4px 4px 0 0;background:var(--green-dim);transition:height 0.6s cubic-bezier(.34,1.56,.64,1);min-height:4px;position:relative;cursor:pointer;}
+.mood-bar:hover{background:var(--green);}
+.mood-bar-label{font-family:'Geist Mono',monospace;font-size:0.6rem;color:var(--muted);}
+.mood-log-card{grid-column:1/-1;}
+.mood-log-list{display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;}
+.mood-log-item{display:flex;align-items:center;gap:12px;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 14px;animation:fadeUp 0.3s ease both;}
+.mli-emotion{font-size:1.1rem;}
+.mli-info{flex:1;}
+.mli-name{font-size:0.85rem;color:var(--text);}
+.mli-time{font-family:'Geist Mono',monospace;font-size:0.65rem;color:var(--muted);}
+.mli-energy{font-family:'Geist Mono',monospace;font-size:0.72rem;color:var(--green);background:rgba(77,155,111,0.08);padding:3px 9px;border-radius:100px;}
+/* MEDITATION */
+.med-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:20px;}
+.med-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;cursor:pointer;transition:all 0.25s;position:relative;overflow:hidden;}
+.med-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(77,155,111,0.06) 0%,transparent 60%);pointer-events:none;}
+.med-card:hover{border-color:var(--green-dim);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,0.2);}
+.med-card.playing{border-color:var(--green);background:var(--surface2);}
+.med-icon{font-size:1.8rem;margin-bottom:12px;}
+.med-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:500;color:var(--text);margin-bottom:4px;}
+.med-desc{font-size:0.78rem;color:var(--muted);line-height:1.5;margin-bottom:12px;}
+.med-meta{display:flex;align-items:center;justify-content:space-between;}
+.med-duration{font-family:'Geist Mono',monospace;font-size:0.7rem;color:var(--muted);}
+.med-play-btn{width:32px;height:32px;border-radius:50%;background:var(--green-dim);border:1px solid rgba(77,155,111,0.3);display:flex;align-items:center;justify-content:center;color:var(--green-lt);font-size:0.75rem;cursor:pointer;transition:all 0.2s;}
+.med-play-btn:hover{background:var(--green);color:var(--bg);}
+.player-bar{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:20px 24px;display:none;animation:fadeUp 0.3s ease both;}
+.player-bar.visible{display:block;}
+.player-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.player-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:500;color:var(--text);}
+.player-status{display:flex;align-items:center;gap:6px;font-family:'Geist Mono',monospace;font-size:0.7rem;color:var(--green);}
+.player-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:breathe 1.5s ease-in-out infinite;}
+.player-controls{display:flex;align-items:center;gap:16px;margin-bottom:14px;}
+.ctrl-btn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:1.1rem;transition:color 0.2s;padding:4px;}
+.ctrl-btn:hover{color:var(--text);}
+.ctrl-btn.main{width:44px;height:44px;border-radius:50%;background:var(--green);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1rem;transition:transform 0.15s,background 0.2s;}
+.ctrl-btn.main:hover{transform:scale(1.05);}
+.progress-wrap{display:flex;align-items:center;gap:12px;}
+.progress-time{font-family:'Geist Mono',monospace;font-size:0.65rem;color:var(--muted);white-space:nowrap;}
+.progress-track{flex:1;height:3px;background:var(--border2);border-radius:2px;cursor:pointer;position:relative;}
+.progress-fill{height:100%;background:var(--green);border-radius:2px;width:0%;transition:width 0.5s linear;}
+.breathing-ring{width:80px;height:80px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;position:relative;}
+.breathing-ring::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(77,155,111,0.2);animation:none;}
+.breathing-ring::after{content:'';position:absolute;inset:-16px;border-radius:50%;border:1px solid rgba(77,155,111,0.1);animation:none;}
+.breathing-ring.playing{border-color:var(--green);}
+.breathing-ring.playing::before{animation:ring 4s ease-in-out infinite;}
+.breathing-ring.playing::after{animation:ring 4s ease-in-out infinite 0.5s;}
+@keyframes ring{0%,100%{transform:scale(1);opacity:0.5;}50%{transform:scale(1.15);opacity:0.15;}}
+/* INSIGHTS */
+.insights-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.insight-ai-card{grid-column:1/-1;background:var(--surface);border:1px solid var(--green-dim);border-radius:var(--radius);padding:28px;position:relative;overflow:hidden;}
+.insight-ai-card::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(77,155,111,0.06) 0%,transparent 70%);}
+.ai-header{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+.ai-badge{font-family:'Geist Mono',monospace;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--green);background:rgba(77,155,111,0.08);border:1px solid rgba(77,155,111,0.15);padding:4px 10px;border-radius:4px;}
+.ai-generate-btn{margin-left:auto;font-size:0.78rem;padding:7px 16px;background:var(--green-dim);border:1px solid rgba(77,155,111,0.2);border-radius:100px;color:var(--green-lt);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.ai-generate-btn:hover{background:var(--green);color:var(--bg);}
+.ai-generate-btn:disabled{opacity:0.5;cursor:not-allowed;}
+.ai-narrative{font-family:'Playfair Display',serif;font-size:1rem;font-style:italic;line-height:1.8;color:var(--text2);min-height:60px;}
+.ai-narrative .cursor{display:inline-block;width:2px;height:1em;background:var(--green);margin-left:2px;vertical-align:middle;animation:blink 0.8s ease infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;}
+.stat-label{font-family:'Geist Mono',monospace;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:10px;}
+.stat-value{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:400;color:var(--green-lt);line-height:1;margin-bottom:6px;}
+.stat-sub{font-size:0.78rem;color:var(--muted);}
+.stat-trend{display:inline-flex;align-items:center;gap:4px;font-family:'Geist Mono',monospace;font-size:0.7rem;color:var(--green);margin-top:8px;}
+.pattern-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;}
+.pattern-title{font-size:0.88rem;font-weight:500;color:var(--text);margin-bottom:6px;}
+.pattern-desc{font-size:0.82rem;color:var(--muted);line-height:1.6;}
+.pattern-tag{display:inline-block;margin-top:12px;font-family:'Geist Mono',monospace;font-size:0.65rem;color:var(--terr);background:rgba(196,130,90,0.08);border:1px solid rgba(196,130,90,0.15);padding:3px 9px;border-radius:3px;letter-spacing:0.04em;}
+.sparkline{display:flex;align-items:flex-end;gap:3px;height:32px;margin-top:10px;}
+.spark-bar{flex:1;border-radius:2px;background:var(--green-dim);transition:height 0.4s ease;min-height:3px;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.toast{position:fixed;bottom:32px;right:32px;background:var(--surface2);border:1px solid var(--green-dim);border-radius:var(--radius-sm);padding:12px 20px;font-size:0.85rem;color:var(--green-lt);display:flex;align-items:center;gap:8px;z-index:999;transform:translateY(80px);opacity:0;transition:all 0.3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+@media(max-width:768px){
+  .app{padding:0 16px 60px;}
+  .journal-layout,.mood-layout,.insights-layout{grid-template-columns:1fr;}
+  .med-grid{grid-template-columns:1fr;}
+  .mood-checkin-card,.mood-log-card,.insight-ai-card{grid-column:1;}
+}
+</style>
+</head>
+<body>
+<div class="bg-canvas"></div>
+<div class="app">
+  <div class="topbar">
+    <div class="logo"><div class="logo-dot"></div>WellNest</div>
+    <div class="topbar-right">
+      <div class="date-chip" id="topbar-date"></div>
+      <div class="streak-chip">🔥 <span id="streak-count">0</span> day streak</div>
+    </div>
+  </div>
+  <div class="greeting">
+    <div class="greeting-sub" id="greeting-sub">Good morning</div>
+    <div class="greeting-title">How are you <em>feeling</em> today?</div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" data-view="journal"><span>📓</span> Journal</button>
+    <button class="nav-tab" data-view="mood"><span>🌡️</span> Mood</button>
+    <button class="nav-tab" data-view="meditation"><span>🧘</span> Meditate</button>
+    <button class="nav-tab" data-view="insights"><span>✦</span> Insights</button>
+  </div>
+
+  <!-- JOURNAL -->
+  <div class="view active" id="view-journal">
+    <div class="section-label">Today's Entry</div>
+    <div class="journal-layout">
+      <div class="journal-editor-card">
+        <div class="journal-toolbar">
+          <div class="journal-date" id="journal-date"></div>
+          <button class="journal-save-btn" id="save-btn" onclick="saveEntry()">Save entry</button>
+        </div>
+        <div class="journal-prompt" id="journal-prompt"></div>
+        <textarea id="journal-input" placeholder="Start writing… there's no wrong way to begin."></textarea>
+        <div class="word-count">
+          <span id="word-count">0 words</span>
+          <div class="wc-bar"><div class="wc-fill" id="wc-fill"></div></div>
+        </div>
+      </div>
+      <div class="past-entries-card">
+        <div class="past-header">Past entries <span id="entry-count" style="font-family:'Geist Mono',monospace;font-size:0.7rem;color:var(--muted);">0</span></div>
+        <div class="entries-list" id="entries-list"><div class="empty-entries">Your entries will appear here</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOOD -->
+  <div class="view" id="view-mood">
+    <div class="section-label">Check In</div>
+    <div class="mood-layout">
+      <div class="card mood-checkin-card">
+        <div class="emotion-label">How are you feeling right now?</div>
+        <div class="emotion-grid" id="emotion-grid">
+          <div class="emotion-pill" data-emotion="Calm" data-emoji="😌" onclick="selectEmotion(this)"><span class="ep-emoji">😌</span>Calm</div>
+          <div class="emotion-pill" data-emotion="Happy" data-emoji="😊" onclick="selectEmotion(this)"><span class="ep-emoji">😊</span>Happy</div>
+          <div class="emotion-pill" data-emotion="Anxious" data-emoji="😰" onclick="selectEmotion(this)"><span class="ep-emoji">😰</span>Anxious</div>
+          <div class="emotion-pill" data-emotion="Tired" data-emoji="😴" onclick="selectEmotion(this)"><span class="ep-emoji">😴</span>Tired</div>
+          <div class="emotion-pill" data-emotion="Focused" data-emoji="🎯" onclick="selectEmotion(this)"><span class="ep-emoji">🎯</span>Focused</div>
+          <div class="emotion-pill" data-emotion="Sad" data-emoji="😢" onclick="selectEmotion(this)"><span class="ep-emoji">😢</span>Sad</div>
+          <div class="emotion-pill" data-emotion="Grateful" data-emoji="🙏" onclick="selectEmotion(this)"><span class="ep-emoji">🙏</span>Grateful</div>
+          <div class="emotion-pill" data-emotion="Overwhelmed" data-emoji="🌊" onclick="selectEmotion(this)"><span class="ep-emoji">🌊</span>Overwhelmed</div>
+          <div class="emotion-pill" data-emotion="Hopeful" data-emoji="🌱" onclick="selectEmotion(this)"><span class="ep-emoji">🌱</span>Hopeful</div>
+          <div class="emotion-pill" data-emotion="Irritable" data-emoji="😤" onclick="selectEmotion(this)"><span class="ep-emoji">😤</span>Irritable</div>
+        </div>
+        <div class="energy-section">
+          <div class="energy-label">Energy level <span id="energy-display">5</span></div>
+          <input type="range" id="energy-slider" min="1" max="10" value="5" oninput="updateEnergy(this.value)"/>
+        </div>
+        <textarea class="mood-note" id="mood-note" placeholder="Optional note… what's on your mind?"></textarea>
+        <button class="log-btn" onclick="logMood()">Log mood</button>
+      </div>
+      <div class="card mood-chart-card">
+        <div class="chart-title">This week's mood</div>
+        <div class="mood-bars" id="mood-bars"></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;padding:28px;">
+        <div style="font-family:'Playfair Display',serif;font-size:2.5rem;color:var(--green-lt);margin-bottom:8px;" id="avg-mood-display">—</div>
+        <div style="font-size:0.78rem;color:var(--muted);">avg energy this week</div>
+        <div class="sparkline" id="sparkline" style="width:100%;margin-top:16px;"></div>
+      </div>
+      <div class="card mood-log-card" style="grid-column:1/-1;">
+        <div class="section-label" style="margin-bottom:14px;">Recent check-ins</div>
+        <div class="mood-log-list" id="mood-log-list">
+          <div style="font-style:italic;color:var(--muted);font-size:0.85rem;padding:8px 0;">No check-ins yet — log your first mood above.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEDITATION -->
+  <div class="view" id="view-meditation">
+    <div class="section-label">Choose a session</div>
+    <div class="med-grid">
+      <div class="med-card" onclick="playSession(this,'Morning Clarity','Start your day with intention and calm','🌅','8 min')">
+        <div class="med-icon">🌅</div>
+        <div class="med-name">Morning Clarity</div>
+        <div class="med-desc">Start your day grounded. A gentle wake-up for the mind before the world gets loud.</div>
+        <div class="med-meta"><div class="med-duration">8 min</div><div class="med-play-btn">▶</div></div>
+      </div>
+      <div class="med-card" onclick="playSession(this,'Anxiety Relief','Slow breathing to release tension','🌊','12 min')">
+        <div class="med-icon">🌊</div>
+        <div class="med-name">Anxiety Relief</div>
+        <div class="med-desc">Box breathing and body scan to dissolve tension. Good for anxious or overwhelmed moments.</div>
+        <div class="med-meta"><div class="med-duration">12 min</div><div class="med-play-btn">▶</div></div>
+      </div>
+      <div class="med-card" onclick="playSession(this,'Deep Focus','Clear mental clutter and enter flow','🎯','10 min')">
+        <div class="med-icon">🎯</div>
+        <div class="med-name">Deep Focus</div>
+        <div class="med-desc">Clear mental clutter and prime your brain for concentrated work.</div>
+        <div class="med-meta"><div class="med-duration">10 min</div><div class="med-play-btn">▶</div></div>
+      </div>
+      <div class="med-card" onclick="playSession(this,'Sleep Wind Down','Let go of the day and ease into rest','🌙','15 min')">
+        <div class="med-icon">🌙</div>
+        <div class="med-name">Sleep Wind Down</div>
+        <div class="med-desc">Progressive relaxation to quiet racing thoughts. Best used before bed.</div>
+        <div class="med-meta"><div class="med-duration">15 min</div><div class="med-play-btn">▶</div></div>
+      </div>
+    </div>
+    <div class="player-bar" id="player-bar">
+      <div class="breathing-ring" id="breathing-ring"><span style="font-size:1.5rem;" id="player-icon">🌅</span></div>
+      <div class="player-top">
+        <div class="player-name" id="player-name">—</div>
+        <div class="player-status" id="player-status" style="display:none;"><div class="player-dot"></div> Playing</div>
+      </div>
+      <div class="player-controls">
+        <button class="ctrl-btn" onclick="restartSession()">↺</button>
+        <button class="ctrl-btn main" id="play-pause-btn" onclick="togglePlay()">▶</button>
+        <button class="ctrl-btn" onclick="stopSession()">■</button>
+      </div>
+      <div class="progress-wrap">
+        <span class="progress-time" id="progress-current">0:00</span>
+        <div class="progress-track" onclick="seekSession(event,this)"><div class="progress-fill" id="progress-fill"></div></div>
+        <span class="progress-time" id="progress-total">0:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="view" id="view-insights">
+    <div class="section-label">Weekly Overview</div>
+    <div class="insights-layout">
+      <div class="insight-ai-card">
+        <div class="ai-header">
+          <div class="ai-badge">✦ AI Insight</div>
+          <button class="ai-generate-btn" id="gen-btn" onclick="generateInsight()">Generate insight</button>
+        </div>
+        <div class="ai-narrative" id="ai-narrative">Your weekly insight will appear here. Log some moods and journal entries first, then hit generate.</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Journal streak</div>
+        <div class="stat-value" id="ins-streak">0</div>
+        <div class="stat-sub">days in a row</div>
+        <div class="sparkline" id="ins-sparkline"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Mood logs this week</div>
+        <div class="stat-value" id="ins-moods">0</div>
+        <div class="stat-sub">check-ins recorded</div>
+        <div class="stat-trend">↑ keep it up</div>
+      </div>
+      <div class="pattern-card">
+        <div class="stat-label">Top emotion</div>
+        <div class="pattern-title" id="ins-top-emotion">—</div>
+        <div class="pattern-desc">Your most logged feeling this week.</div>
+        <div class="pattern-tag" id="ins-emotion-tag">no data yet</div>
+      </div>
+      <div class="pattern-card">
+        <div class="stat-label">Avg energy</div>
+        <div class="pattern-title" id="ins-avg-energy">—</div>
+        <div class="pattern-desc">Average energy level across all check-ins this week.</div>
+        <div class="pattern-tag" id="ins-energy-tag">no data yet</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ──
+const SUPABASE_URL  = 'https://xetuhatbqfajvpugejyg.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhldHVoYXRicWZhanZwdWdlanlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc4NTc5ODgsImV4cCI6MjA5MzQzMzk4OH0.qnqdFE_8nSCyU0ykdh1GqDADDs-We__ioQONTu5wmjo';
+const EDGE_FN       = `${SUPABASE_URL}/functions/v1/super-worker`;
+
+// ── STATE ──
+let state = { entries:[], moodLogs:[], streak:0, selectedEmotion:null, selectedEmoji:null };
+
+function init(){
+  loadState();
+  setDates();
+  setGreeting();
+  setPrompt();
+  renderEntries();
+  renderMoodBars();
+  renderMoodLog();
+  renderInsightStats();
+  updateStreak();
+}
+
+function loadState(){
+  try{
+    state.entries  = JSON.parse(localStorage.getItem('wn_entries') || '[]');
+    state.moodLogs = JSON.parse(localStorage.getItem('wn_moods')   || '[]');
+    state.streak   = parseInt(localStorage.getItem('wn_streak')    || '0');
+  }catch(e){}
+}
+
+function saveState(){
+  localStorage.setItem('wn_entries', JSON.stringify(state.entries));
+  localStorage.setItem('wn_moods',   JSON.stringify(state.moodLogs));
+  localStorage.setItem('wn_streak',  state.streak);
+}
+
+function setDates(){
+  const now = new Date();
+  document.getElementById('topbar-date').textContent = now.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  document.getElementById('journal-date').textContent = now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+}
+
+function setGreeting(){
+  const h = new Date().getHours();
+  const g = h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  document.getElementById('greeting-sub').textContent = g;
+}
+
+const prompts = [
+  '"What\'s one small thing you\'re grateful for today?"',
+  '"What\'s weighing on you right now? Let it out."',
+  '"What would make today feel like a win?"',
+  '"What do you need more of this week?"',
+  '"Describe your mood in one sentence — then dig deeper."',
+];
+function setPrompt(){
+  document.getElementById('journal-prompt').textContent = prompts[Math.floor(Math.random()*prompts.length)];
+}
+
+// ── NAV ──
+document.querySelectorAll('.nav-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('view-'+tab.dataset.view).classList.add('active');
+    if(tab.dataset.view==='insights') renderInsightStats();
+    if(tab.dataset.view==='mood') renderMoodBars();
+  });
+});
+
+// ── JOURNAL ──
+const journalInput = document.getElementById('journal-input');
+journalInput.addEventListener('input',()=>{
+  const words = journalInput.value.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('word-count').textContent = `${words} word${words!==1?'s':''}`;
+  document.getElementById('wc-fill').style.width = Math.min((words/200)*100,100)+'%';
+  const btn = document.getElementById('save-btn');
+  btn.classList.remove('saved'); btn.textContent='Save entry';
+});
+
+function saveEntry(){
+  const text = journalInput.value.trim();
+  if(!text){ showToast('Write something first ✦'); return; }
+  const entry = { id:Date.now(), date:new Date().toISOString(), text, mood:state.selectedEmotion, words:text.split(/\s+/).filter(Boolean).length };
+  state.entries.unshift(entry);
+  saveState(); renderEntries(); updateStreak();
+  const btn = document.getElementById('save-btn');
+  btn.textContent='Saved ✓'; btn.classList.add('saved');
+  showToast('Entry saved 📓');
+}
+
+function renderEntries(){
+  const list = document.getElementById('entries-list');
+  document.getElementById('entry-count').textContent = state.entries.length;
+  if(!state.entries.length){ list.innerHTML='<div class="empty-entries">Your entries will appear here</div>'; return; }
+  list.innerHTML = state.entries.map(e=>{
+    const d = new Date(e.date).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    const preview = e.text.substring(0,60)+(e.text.length>60?'…':'');
+    return `<div class="entry-item" onclick="loadEntry(${e.id})">
+      <div class="ei-date">${d} · ${e.words} words</div>
+      <div class="ei-preview">${preview}</div>
+      ${e.mood?`<span class="ei-mood">${e.mood}</span>`:''}
+    </div>`;
+  }).join('');
+}
+
+function loadEntry(id){
+  const e = state.entries.find(x=>x.id===id);
+  if(!e) return;
+  journalInput.value = e.text;
+  journalInput.dispatchEvent(new Event('input'));
+  showToast('Entry loaded ✦');
+}
+
+function updateStreak(){
+  if(!state.entries.length){ document.getElementById('streak-count').textContent=0; return; }
+  const today = new Date().toDateString();
+  const lastEntry = new Date(state.entries[0].date).toDateString();
+  if(lastEntry===today) state.streak = Math.max(state.streak,1);
+  saveState();
+  document.getElementById('streak-count').textContent = state.streak;
+}
+
+// ── MOOD ──
+function selectEmotion(el){
+  document.querySelectorAll('.emotion-pill').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedEmotion = el.dataset.emotion;
+  state.selectedEmoji   = el.dataset.emoji;
+}
+
+function updateEnergy(val){ document.getElementById('energy-display').textContent = val; }
+
+function logMood(){
+  if(!state.selectedEmotion){ showToast('Pick how you\'re feeling first ✦'); return; }
+  const energy = parseInt(document.getElementById('energy-slider').value);
+  const note   = document.getElementById('mood-note').value.trim();
+  state.moodLogs.unshift({ id:Date.now(), date:new Date().toISOString(), emotion:state.selectedEmotion, emoji:state.selectedEmoji||'😊', energy, note });
+  saveState(); renderMoodLog(); renderMoodBars(); renderInsightStats();
+  document.querySelectorAll('.emotion-pill').forEach(p=>p.classList.remove('selected'));
+  document.getElementById('mood-note').value='';
+  document.getElementById('energy-slider').value=5;
+  document.getElementById('energy-display').textContent='5';
+  state.selectedEmotion=null; state.selectedEmoji=null;
+  showToast('Mood logged 🌱');
+}
+
+function renderMoodLog(){
+  const list = document.getElementById('mood-log-list');
+  if(!state.moodLogs.length){ list.innerHTML='<div style="font-style:italic;color:var(--muted);font-size:0.85rem;padding:8px 0;">No check-ins yet — log your first mood above.</div>'; return; }
+  list.innerHTML = state.moodLogs.slice(0,10).map(l=>{
+    const d = new Date(l.date);
+    const time = d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+    const day  = d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    return `<div class="mood-log-item">
+      <div class="mli-emotion">${l.emoji}</div>
+      <div class="mli-info">
+        <div class="mli-name">${l.emotion}</div>
+        <div class="mli-time">${day} · ${time}${l.note?` · "${l.note.substring(0,30)}${l.note.length>30?'…':''}"`:''}</div>
+      </div>
+      <div class="mli-energy">⚡${l.energy}/10</div>
+    </div>`;
+  }).join('');
+}
+
+function renderMoodBars(){
+  const bars = document.getElementById('mood-bars');
+  const spark = document.getElementById('sparkline');
+  const days = ['M','T','W','T','F','S','S'];
+  const now = new Date();
+  const weekData = days.map((_,i)=>{
+    const d = new Date(now); d.setDate(d.getDate()-(6-i));
+    const dayLogs = state.moodLogs.filter(l=>new Date(l.date).toDateString()===d.toDateString());
+    return { day:days[i], avg:dayLogs.length?dayLogs.reduce((s,l)=>s+l.energy,0)/dayLogs.length:0 };
+  });
+  bars.innerHTML = weekData.map(d=>`
+    <div class="mood-bar-wrap">
+      <div class="mood-bar" style="height:${d.avg?(d.avg/10)*100:8}%" title="Energy: ${d.avg.toFixed(1)||'No data'}"></div>
+      <div class="mood-bar-label">${d.day}</div>
+    </div>`).join('');
+  if(spark) spark.innerHTML = weekData.map(d=>`<div class="spark-bar" style="height:${d.avg?(d.avg/10)*100:8}%"></div>`).join('');
+  const recent = state.moodLogs.slice(0,7);
+  document.getElementById('avg-mood-display').textContent = recent.length?(recent.reduce((s,l)=>s+l.energy,0)/recent.length).toFixed(1):'—';
+}
+
+// ── MEDITATION ──
+let sessionTimer=null,sessionElapsed=0,sessionDuration=0,isPlaying=false,currentCard=null;
+
+function playSession(card,name,desc,icon,duration){
+  if(currentCard) currentCard.classList.remove('playing');
+  card.classList.add('playing'); currentCard=card;
+  const mins=parseInt(duration);
+  sessionDuration=mins*60; sessionElapsed=0; isPlaying=false;
+  document.getElementById('player-name').textContent=name;
+  document.getElementById('player-icon').textContent=icon;
+  document.getElementById('progress-total').textContent=duration.replace(' min','') +':00';
+  document.getElementById('progress-current').textContent='0:00';
+  document.getElementById('progress-fill').style.width='0%';
+  document.getElementById('player-bar').classList.add('visible');
+  togglePlay();
+}
+
+function togglePlay(){
+  isPlaying=!isPlaying;
+  const btn=document.getElementById('play-pause-btn');
+  const ring=document.getElementById('breathing-ring');
+  const status=document.getElementById('player-status');
+  btn.textContent=isPlaying?'⏸':'▶';
+  ring.classList.toggle('playing',isPlaying);
+  status.style.display=isPlaying?'flex':'none';
+  if(isPlaying){
+    sessionTimer=setInterval(()=>{
+      sessionElapsed++;
+      if(sessionElapsed>=sessionDuration){
+        clearInterval(sessionTimer); isPlaying=false;
+        btn.textContent='▶'; ring.classList.remove('playing'); status.style.display='none';
+        showToast('Session complete 🧘'); return;
+      }
+      document.getElementById('progress-fill').style.width=((sessionElapsed/sessionDuration)*100)+'%';
+      document.getElementById('progress-current').textContent=formatTime(sessionElapsed);
+    },1000);
+  } else { clearInterval(sessionTimer); }
+}
+
+function stopSession(){
+  clearInterval(sessionTimer); isPlaying=false; sessionElapsed=0;
+  document.getElementById('play-pause-btn').textContent='▶';
+  document.getElementById('breathing-ring').classList.remove('playing');
+  document.getElementById('player-status').style.display='none';
+  document.getElementById('player-bar').classList.remove('visible');
+  document.getElementById('progress-fill').style.width='0%';
+  document.getElementById('progress-current').textContent='0:00';
+  if(currentCard){currentCard.classList.remove('playing');currentCard=null;}
+}
+
+function restartSession(){
+  clearInterval(sessionTimer); sessionElapsed=0; isPlaying=false;
+  document.getElementById('play-pause-btn').textContent='▶';
+  document.getElementById('breathing-ring').classList.remove('playing');
+  document.getElementById('player-status').style.display='none';
+  document.getElementById('progress-fill').style.width='0%';
+  document.getElementById('progress-current').textContent='0:00';
+  togglePlay();
+}
+
+function seekSession(e,track){
+  const pct=(e.clientX-track.getBoundingClientRect().left)/track.offsetWidth;
+  sessionElapsed=Math.floor(pct*sessionDuration);
+  document.getElementById('progress-fill').style.width=(pct*100)+'%';
+  document.getElementById('progress-current').textContent=formatTime(sessionElapsed);
+}
+
+function formatTime(s){ return `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`; }
+
+// ── INSIGHTS ──
+function renderInsightStats(){
+  document.getElementById('ins-streak').textContent = state.streak;
+  document.getElementById('ins-moods').textContent  = state.moodLogs.length;
+  const sp = document.getElementById('ins-sparkline');
+  const weekData = [0,1,2,3,4,5,6].map(i=>{
+    const d=new Date(); d.setDate(d.getDate()-(6-i));
+    const logs=state.moodLogs.filter(l=>new Date(l.date).toDateString()===d.toDateString());
+    return logs.length?logs.reduce((s,l)=>s+l.energy,0)/logs.length:0;
+  });
+  if(sp) sp.innerHTML=weekData.map(v=>`<div class="spark-bar" style="height:${v?(v/10)*100:8}%"></div>`).join('');
+  if(state.moodLogs.length){
+    const counts={};
+    state.moodLogs.forEach(l=>counts[l.emotion]=(counts[l.emotion]||0)+1);
+    const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+    const topLog=state.moodLogs.find(l=>l.emotion===top[0]);
+    document.getElementById('ins-top-emotion').textContent=`${topLog?.emoji||''} ${top[0]}`;
+    document.getElementById('ins-emotion-tag').textContent=`${top[1]}x logged`;
+    const avg=(state.moodLogs.reduce((s,l)=>s+l.energy,0)/state.moodLogs.length).toFixed(1);
+    document.getElementById('ins-avg-energy').textContent=avg;
+    document.getElementById('ins-energy-tag').textContent=avg>6?'above average':avg>4?'moderate':'below average';
+  }
+}
+
+async function generateInsight(){
+  const btn=document.getElementById('gen-btn');
+  const narrative=document.getElementById('ai-narrative');
+  if(!state.moodLogs.length&&!state.entries.length){ showToast('Log some moods or journal entries first ✦'); return; }
+  btn.disabled=true; btn.textContent='Generating…';
+  narrative.innerHTML='<span class="cursor"></span>';
+  try{
+    const res = await fetch(EDGE_FN, {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':`Bearer ${SUPABASE_ANON}`,
+      },
+      body: JSON.stringify({ moodLogs: state.moodLogs, entries: state.entries }),
+    });
+    const data = await res.json();
+    const text = data.insight || getFallback();
+    typewrite(narrative, text);
+  } catch(e){
+    typewrite(narrative, getFallback());
+  }
+  btn.disabled=false; btn.textContent='Generate insight';
+}
+
+function getFallback(){
+  const f=[
+    "You're showing up consistently — that's the hardest part. Keep the streak alive and the patterns will start to emerge.",
+    "Your energy has been variable this week. Even a 3-minute journal entry on low days makes a real difference over time.",
+    "Every check-in adds signal. Keep logging and your insights will get sharper each week.",
+  ];
+  return f[Math.floor(Math.random()*f.length)];
+}
+
+function typewrite(el,text){
+  el.innerHTML=''; let i=0;
+  const cursor=document.createElement('span'); cursor.className='cursor';
+  const type=()=>{
+    if(i<text.length){ el.textContent=text.substring(0,i+1); el.appendChild(cursor); i++; setTimeout(type,20); }
+    else { cursor.remove(); }
+  };
+  type();
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+init();
+</script>
+</body>
+</html>
